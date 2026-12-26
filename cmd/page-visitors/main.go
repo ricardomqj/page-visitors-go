@@ -12,8 +12,8 @@ func main() {
 	slog.SetDefault(logger)
 
 	app := application{
-		addr: ":8080",
-		store:  visitors.NewStore(),
+		addr:  ":8080",
+		store: visitors.NewStore(),
 	}
 
 	if err := app.run(app.mount()); err != nil {
