@@ -11,12 +11,8 @@ func main() {
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 	slog.SetDefault(logger)
 
-	cfg := config{
-		addr: ":8080",
-	}
-
 	app := application{
-		config: cfg,
+		addr: ":8080",
 		store:  visitors.NewStore(),
 	}
 
