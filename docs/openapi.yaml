@@ -1,0 +1,109 @@
+openapi: 3.0.3
+
+info:
+  title: Page Visitors API
+  description: Records page visits and reports the number of distinct visitors per page.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /events:
+    post:
+      summary: Record a page visit
+      operationId: recordEvent
+      requestBody:
+        required: true
+        description: A single navigation event.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VisitEvent"
+      responses:
+        "204":
+          description: Event recorded
+        "400":
+          description: Invalid JSON, or missing visitor_id or url
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: visitor_id and url are required
+
+  /visitors:
+    get:
+      summary: Count the distinct visitors of a page
+      operationId: countVisitors
+      parameters:
+        - name: url
+          in: query
+          required: true
+          description: URL of the page. It must match the recorded URL exactly.
+          schema:
+            type: string
+            minLength: 1
+          example: https://example.com/home
+      responses:
+        "200":
+          description: Number of distinct visitors, or 0 if the page has no recorded visits
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VisitorsResponse"
+        "400":
+          description: Missing or empty url parameter
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: url query parameter is required
+
+  /health:
+    get:
+      summary: Check that the server is running
+      operationId: health
+      responses:
+        "200":
+          description: Server is running
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+components:
+  schemas:
+    VisitEvent:
+      type: object
+      required: [visitor_id, url]
+      properties:
+        visitor_id:
+          type: string
+          minLength: 1
+          description: Unique identifier of the visitor
+          example: ana
+        url:
+          type: string
+          minLength: 1
+          description: URL of the visited page
+          example: https://example.com/home
+
+    VisitorsResponse:
+      type: object
+      required: [url, unique_visitors]
+      properties:
+        url:
+          type: string
+          example: https://example.com/home
+        unique_visitors:
+          type: integer
+          minimum: 0
+          example: 2
+
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: ok

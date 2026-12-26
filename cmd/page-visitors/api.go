@@ -20,6 +20,7 @@ func (app *application) mount() http.Handler {
 	mux.HandleFunc("GET /health", app.healthHandler)
 	mux.HandleFunc("POST /events", app.recordEventHandler)
 	mux.HandleFunc("GET /visitors", app.countVisitorsHandler)
+	mux.Handle("GET /docs/", http.StripPrefix("/docs/", http.FileServer(http.Dir("docs"))))
 
 	return mux
 }
