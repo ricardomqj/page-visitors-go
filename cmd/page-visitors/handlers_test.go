@@ -31,14 +31,14 @@ func TestRecordAndCountVisitors(t *testing.T) {
 		`{"visitor_id":"rui","url":"https://example.com/home"}`,
 	}
 	for _, event := range events {
-		if rec := send(h, "POST", "/events", event); rec.Code != http.StatusNoContent {
-			t.Fatalf("POST /events status = %d, want %d", rec.Code, http.StatusNoContent)
+		if rec := send(h, "POST", "/v1/events", event); rec.Code != http.StatusNoContent {
+			t.Fatalf("POST /v1/events status = %d, want %d", rec.Code, http.StatusNoContent)
 		}
 	}
 
-	rec := send(h, "GET", "/visitors?url=https://example.com/home", "")
+	rec := send(h, "GET", "/v1/visitors?url=https://example.com/home", "")
 	if rec.Code != http.StatusOK {
-		t.Fatalf("GET /visitors status = %d, want %d", rec.Code, http.StatusOK)
+		t.Fatalf("GET /v1/visitors status = %d, want %d", rec.Code, http.StatusOK)
 	}
 
 	var got visitorsResponse
@@ -59,10 +59,10 @@ func TestBadRequests(t *testing.T) {
 		target string
 		body   string
 	}{
-		{"invalid JSON", "POST", "/events", `{invalid`},
-		{"missing visitor_id", "POST", "/events", `{"url":"/home"}`},
-		{"missing url", "POST", "/events", `{"visitor_id":"ana"}`},
-		{"missing url parameter", "GET", "/visitors", ""},
+		{"invalid JSON", "POST", "/v1/events", `{invalid`},
+		{"missing visitor_id", "POST", "/v1/events", `{"url":"/home"}`},
+		{"missing url", "POST", "/v1/events", `{"visitor_id":"ana"}`},
+		{"missing url parameter", "GET", "/v1/visitors", ""},
 	}
 
 	for _, tt := range tests {

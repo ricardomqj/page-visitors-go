@@ -9,7 +9,7 @@ servers:
   - url: http://localhost:8080
 
 paths:
-  /events:
+  /v1/events:
     post:
       summary: Record a page visit
       operationId: recordEvent
@@ -31,7 +31,7 @@ paths:
                 type: string
               example: visitor_id and url are required
 
-  /visitors:
+  /v1/visitors:
     get:
       summary: Count the distinct visitors of a page
       operationId: countVisitors

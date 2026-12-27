@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/ricardomqj/page-visitors-go/internal/visitors"
 )
 
@@ -15,14 +16,17 @@ type application struct {
 
 // mount registers the API routes and returns the handler that serves them.
 func (app *application) mount() http.Handler {
-	mux := http.NewServeMux()
+	r := chi.NewRouter()
 
-	mux.HandleFunc("GET /health", app.healthHandler)
-	mux.HandleFunc("POST /events", app.recordEventHandler)
-	mux.HandleFunc("GET /visitors", app.countVisitorsHandler)
-	mux.Handle("GET /docs/", http.StripPrefix("/docs/", http.FileServer(http.Dir("docs"))))
+	r.Route("/v1", func(r chi.Router) {
+		r.Post("/events", app.recordEventHandler)
+		r.Get("/visitors", app.countVisitorsHandler)
+	})
 
-	return mux
+	r.Get("/health", app.healthHandler)
+	r.Mount("/docs", http.StripPrefix("/docs", http.FileServer(http.Dir("docs"))))
+
+	return r
 }
 
 // run starts the HTTP server on the configured address.
